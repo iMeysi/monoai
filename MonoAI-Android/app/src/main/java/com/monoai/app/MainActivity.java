@@ -170,7 +170,7 @@ public class MainActivity extends AppCompatActivity {
                 webView.evaluateJavascript(
                         "(function(){ return (window.handleAndroidBack && window.handleAndroidBack()) ? 'handled' : 'exit'; })()",
                         value -> {
-                            if (""handled"".equals(value)) {
+                           if (value != null && value.contains("handled")) {
                                 return;
                             }
                             if (webView.canGoBack()) {

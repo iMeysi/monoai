@@ -25,10 +25,17 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
-
-      - name: Prepare MonoAI.apk
-        run: cp app/build/outputs/apk/debug/app-debug.apk MonoAI.apk
+        run: |
+          GRADLE_DIR=$(dirname "$(find . -maxdepth 3 -name 'settings.gradle' | head -n 1)")
+          if [ -z "$GRADLE_DIR" ] || [ ! -f "$GRADLE_DIR/settings.gradle" ]; then
+            echo "ERROR: settings.gradle not found! Make sure you extracted the ZIP."
+            ls -la
+            exit 1
+          fi
+          echo "Found Gradle project in: $GRADLE_DIR"
+          cd "$GRADLE_DIR"
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/MonoAI.apk"
 
       - name: Upload MonoAI.apk Artifact
         uses: actions/upload-artifact@v4
